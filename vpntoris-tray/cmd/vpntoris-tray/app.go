@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"fyne.io/systray"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -381,6 +382,17 @@ func (app *trayApp) handleLogs(name string) {
 	showTextDialog("VPNToris — "+name+" logs", logs)
 }
 func (app *trayApp) handleConnect(name string) {
+	if runtime.GOOS == "windows" {
+		cfg, e := app.client.ProfileConfig(name)
+		if e != nil {
+			app.setStatus("Cannot load profile")
+			return
+		}
+		if cfg.Type == "ipsec" {
+			showTextDialog("VPNToris", "Windows: IKEv1/IPsec engine unavailable for this profile.")
+			return
+		}
+	}
 	password, _ := app.store.Read(name, "password")
 	psk, _ := app.store.Read(name, "psk")
 	if password == "" {

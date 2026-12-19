@@ -24,7 +24,11 @@ func TestOpenVPNSessionConnectStopResetsRoutes(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(openvpnDir, "bin"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	enginePath := filepath.Join(openvpnDir, "bin", "openvpn")
+	exe := "openvpn"
+	if runtime.GOOS == "windows" {
+		exe += ".exe"
+	}
+	enginePath := filepath.Join(openvpnDir, "bin", exe)
 	if data, err := os.ReadFile(fakeBinary); err != nil {
 		t.Fatal(err)
 	} else if err := os.WriteFile(enginePath, data, 0755); err != nil {
@@ -40,7 +44,7 @@ func TestOpenVPNSessionConnectStopResetsRoutes(t *testing.T) {
 		"version":      "fake-1",
 		"os":           runtime.GOOS,
 		"architecture": runtime.GOARCH,
-		"executable":   "openvpn/bin/openvpn",
+		"executable":   "openvpn/bin/" + exe,
 		"sha256":       digest,
 		"license":      "test",
 		"capabilities": []string{"tun", "userpass", "challenge", "split-route"},
@@ -49,7 +53,7 @@ func TestOpenVPNSessionConnectStopResetsRoutes(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(openvpnDir, "manifest.json"), manifestData, 0644); err != nil {
 		t.Fatal(err)
 	}
-	root, err := os.MkdirTemp("/tmp", "vte")
+	root, err := os.MkdirTemp("", "vte")
 	if err != nil {
 		t.Fatal(err)
 	}

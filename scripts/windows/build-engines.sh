@@ -14,8 +14,7 @@ WINTUN_VERSION=${WINTUN_VERSION:-0.14.1}
 WINTUN_URL=${WINTUN_URL:-https://www.wintun.net/builds/wintun-${WINTUN_VERSION}.zip}
 WINTUN_SHA256=${WINTUN_SHA256:-07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51}
 
-OPENCONNECT_MSYS_URL=${OPENCONNECT_MSYS_URL:-}
-OPENCONNECT_VERSION_LABEL=${OPENCONNECT_VERSION_LABEL:-9.12}
+OPENCONNECT_VERSION_LABEL=9.21
 
 require_cmd() {
   command -v "$1" >/dev/null 2>&1 || {
@@ -189,6 +188,7 @@ stage_openconnect_helpers() {
 
 stage_openconnect_engine() {
   stage_openconnect_helpers
+  cp "$ROOT_DIR/scripts/windows/vpntoris.js" "$ENGINE_ROOT/openconnect/bin/"
 
   if [[ $SKIP_OPENCONNECT == 1 ]]; then
     echo "[openconnect] SKIP_OPENCONNECT=1 — helpers only, no engine binary"
@@ -196,63 +196,27 @@ stage_openconnect_engine() {
     return 0
   fi
 
-  local pkg="$CACHE_DIR/mingw-w64-x86_64-openconnect.pkg.tar.zst"
-  if [[ -n $OPENCONNECT_MSYS_URL ]]; then
-    download "$OPENCONNECT_MSYS_URL" "$pkg"
-  else
-    local probe_urls=(
-      "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-openconnect-9.12-3-any.pkg.tar.zst"
-      "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-openconnect-9.12-3-any.pkg.tar.zst"
-    )
-    local ok=0
-    for url in "${probe_urls[@]}"; do
-      if curl -fL --retry 2 -o "$pkg.partial" "$url" 2>/dev/null; then
-        mv "$pkg.partial" "$pkg"
-        ok=1
-        echo "[openconnect] fetched $(basename "$url")"
-        break
-      fi
-      rm -f "$pkg.partial"
-    done
-    if [[ $ok -ne 1 ]]; then
-      echo "[openconnect] warning: MSYS2 package not found — shipping helpers only"
-      write_openconnect_placeholder
-      return 0
-    fi
+  # Upstream ships a self-contained MinGW bundle, including TLS libraries.
+  # Extract it without executing the installer. Verify the inner artifact
+  # because GitLab may regenerate the outer zip.
+  local archive="$CACHE_DIR/openconnect-9.21.zip"
+  local installer="$CACHE_DIR/openconnect-9.21.exe"
+  local extract="$CACHE_DIR/openconnect-9.21"
+  local tool
+  tool=$(command -v 7zz || command -v 7z) || {
+    echo "error: 7zz or 7z required for OpenConnect" >&2
+    exit 1
+  }
+  download "https://gitlab.com/openconnect/openconnect/-/jobs/artifacts/v9.21/download?job=persist-windows-builds-for-tagged-releases" "$archive"
+  unzip -p "$archive" openconnect-installer-MinGW64-GnuTLS-v9.21.exe > "$installer"
+  if [[ $(sha256_file "$installer") != 6ee9e8eb9bc59ef70bb0717df7f99703f8a2ccd11d8e45d58a61f9a2e6ef7d00 ]]; then
+    echo "error: unexpected OpenConnect installer digest" >&2
+    exit 1
   fi
-
-  if ! command -v zstd >/dev/null 2>&1 && ! command -v tar >/dev/null 2>&1; then
-    echo "[openconnect] warning: cannot extract .pkg.tar.zst (need tar+zstd)"
-    write_openconnect_placeholder
-    return 0
-  fi
-
-  local oc_extract="$CACHE_DIR/openconnect-msys-extract"
-  rm -rf "$oc_extract"
-  mkdir -p "$oc_extract"
-  if ! tar -C "$oc_extract" -xf "$pkg" 2>/dev/null; then
-    echo "[openconnect] warning: failed to extract MSYS2 package"
-    write_openconnect_placeholder
-    return 0
-  fi
-
-  local oc_bin
-  oc_bin=$(find "$oc_extract" -type f -iname 'openconnect.exe' | head -1 || true)
-  if [[ -z $oc_bin ]]; then
-    echo "[openconnect] warning: openconnect.exe missing from package"
-    write_openconnect_placeholder
-    return 0
-  fi
-  cp -f "$oc_bin" "$ENGINE_ROOT/openconnect/bin/openconnect.exe"
-  local mingw_bin
-  mingw_bin=$(dirname "$oc_bin")
-  find "$mingw_bin" -maxdepth 1 -type f -iname '*.dll' | while read -r dll; do
-    cp -f "$dll" "$ENGINE_ROOT/openconnect/bin/$(basename "$dll")"
-    cp -f "$dll" "$ENGINE_ROOT/openconnect/lib/$(basename "$dll")"
-  done
-
-  cp -f "$ENGINE_ROOT/openconnect/bin/vpntoris-vpnc-script.exe" "$ENGINE_ROOT/openconnect/bin/vpntoris-vpnc-script" 2>/dev/null || true
-  cp -f "$ENGINE_ROOT/openconnect/bin/vpntoris-browser-open.exe" "$ENGINE_ROOT/openconnect/bin/vpntoris-browser-open" 2>/dev/null || true
+  mkdir -p "$extract"
+  "$tool" x -y "-o$extract" "$installer" '*.dll' openconnect.exe >/dev/null
+  cp "$extract/openconnect.exe" "$extract/"*.dll "$ENGINE_ROOT/openconnect/bin/"
+  cp "$ENGINE_ROOT/openvpn/bin/wintun.dll" "$ENGINE_ROOT/openconnect/bin/"
 
   local files_path="$ENGINE_ROOT/openconnect/.files.json"
   python3 - "$ENGINE_ROOT/openconnect" "$files_path" <<'PY'
@@ -276,8 +240,7 @@ PY
 
 write_openconnect_placeholder() {
   cat >"$ENGINE_ROOT/openconnect/README.txt" <<'EOF'
-OpenConnect engine binary was not packaged in this build (MSYS2 package unavailable
-or SKIP_OPENCONNECT=1). Helper binaries may still be present for future use.
+OpenConnect engine binary was not packaged in this build (SKIP_OPENCONNECT=1). Helper binaries may still be present for future use.
 
 OpenVPN + Wintun are the supported Windows engines in this release.
 FortiGate SSL (openfortivpn) and strongSwan IPsec remain deferred on Windows.
@@ -296,7 +259,7 @@ Host:  $(uname -s)/$(uname -m)
 
 Included:
   - openvpn ${OPENVPN_VERSION} (+ wintun ${WINTUN_VERSION})
-  - openconnect: see openconnect/ (best-effort MSYS2 binary + Go helpers)
+  - openconnect: see openconnect/ (MinGW binary, Wintun and interface helpers)
 
 Not packaged / not supported on Windows yet:
   - openfortivpn (FortiGate SSL PPP path)

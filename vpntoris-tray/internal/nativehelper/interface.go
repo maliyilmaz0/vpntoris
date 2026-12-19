@@ -33,7 +33,7 @@ func InterfaceFromLogData(data []byte, protocol string) string {
 		if len(matches) != 2 {
 			return ""
 		}
-		return string(matches[1])
+		return strings.TrimSpace(string(matches[1]))
 	}
 	if matches := pppUsingPattern.FindSubmatch(data); len(matches) == 2 {
 		return string(matches[1])

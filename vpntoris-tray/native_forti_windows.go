@@ -2,9 +2,13 @@
 
 package main
 
-func nativeFortiSupported(VPNConfig) bool { return false }
-func nativeFortiNeedsOTP(string) bool      { return false }
-func nativeFortiConnect(VPNConfig) error  { return fmtWindowsUnsupported("FortiGate SSL") }
-func nativeFortiTraffic(string) (uint64, uint64, int64, error) {
-	return 0, 0, 0, fmtWindowsUnsupported("FortiGate SSL")
+func nativeFortiSupported(c VPNConfig) bool { return c.Type == "openfortivpn" && nativeHelperReady() }
+func nativeFortiNeedsOTP(name string) bool  { return nativeOpenConnectNeedsOTP(name) }
+func nativeFortiConnect(c VPNConfig) error {
+	c.Type = "openconnect"
+	c.OpenConnectProtocol = "fortinet"
+	return nativeOpenConnectConnect(c)
+}
+func nativeFortiTraffic(name string) (uint64, uint64, int64, error) {
+	return nativeOpenVPNTraffic(name)
 }

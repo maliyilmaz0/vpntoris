@@ -55,12 +55,6 @@
                   Name="vpntorisd.exe"
                   Source="vpntorisd.exe"
                   KeyPath="yes" />
-            <!-- User-session controller: start at logon for all users. -->
-            <RegistryValue Root="HKLM"
-                           Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
-                           Name="PRODUCT_NAME_PLACEHOLDER Controller"
-                           Type="string"
-                           Value="[INSTALLFOLDER]vpntorisd.exe" />
           </Component>
 
           <Component Id="HelperExe" Guid="A11A1001-0001-4000-8000-000000000002">

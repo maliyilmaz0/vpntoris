@@ -14,7 +14,13 @@ import (
 
 func main() {
 	managementPath := ""
+	network := "unix"
 	for index := 0; index < len(os.Args); index++ {
+		if os.Args[index] == "--management" && index+2 < len(os.Args) && os.Args[index+1] == "127.0.0.1" {
+			network = "tcp"
+			managementPath = net.JoinHostPort("127.0.0.1", os.Args[index+2])
+			break
+		}
 		if os.Args[index] == "--management" && index+2 < len(os.Args) && os.Args[index+2] == "unix" {
 			managementPath = os.Args[index+1]
 			break
@@ -24,18 +30,23 @@ func main() {
 		fmt.Fprintln(os.Stderr, "missing --management path unix")
 		os.Exit(2)
 	}
-	_ = os.Remove(managementPath)
-	if err := os.MkdirAll(filepath.Dir(managementPath), 0700); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	if network == "unix" {
+		_ = os.Remove(managementPath)
+		if err := os.MkdirAll(filepath.Dir(managementPath), 0700); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
 	}
-	listener, err := net.Listen("unix", managementPath)
+	listener, err := net.Listen(network, managementPath)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 	defer listener.Close()
-	_ = os.Chmod(managementPath, 0600)
+	if network == "unix" {
+		_ = os.Chmod(managementPath, 0600)
+		defer os.Remove(managementPath)
+	}
 	fmt.Fprintln(os.Stdout, "TUN/TAP device tun9 opened")
 	fmt.Fprintln(os.Stdout, "Initialization Sequence Completed")
 	_ = os.Stdout.Sync()
@@ -43,7 +54,6 @@ func main() {
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGTERM, syscall.SIGINT)
 	<-signals
-	_ = os.Remove(managementPath)
 }
 func serveManagement(listener net.Listener) {
 	for {

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -250,7 +251,9 @@ func (service *Service) Start(request fortihelper.Request) fortihelper.Response 
 			logFile.Close()
 			return fortihelper.Response{State: "failed", Error: "OpenConnect interface helper is missing"}
 		}
-		scriptPath, scriptErr = spaceFreeBinary(service.paths.RuntimeDirectory, scriptPath)
+		if runtime.GOOS != "windows" {
+			scriptPath, scriptErr = spaceFreeBinary(service.paths.RuntimeDirectory, scriptPath)
+		}
 		if scriptErr != nil {
 			readInput.Close()
 			writeInput.Close()
@@ -287,11 +290,22 @@ func (service *Service) Start(request fortihelper.Request) fortihelper.Response 
 			arguments = append(arguments, "--external-browser="+browserPath)
 		}
 	}
+
+	if runtime.GOOS == "windows" && protocol == fortihelper.ProtocolOpenConnect {
+		// OpenConnect on Windows starts cscript.exe rather than an executable directly.
+		arguments[1] = "--script=" + filepath.Join(filepath.Dir(executable), "vpntoris.js")
+		arguments = append(arguments, "--interface=VPNToris-"+request.Profile)
+		configPath = filepath.Join(service.paths.RuntimeDirectory, request.Profile+".ready")
+		_ = os.Remove(configPath)
+	}
 	command := exec.Command(executable, arguments...)
 	command.Stdin = readInput
 	command.Stdout = logFile
 	command.Stderr = logFile
 	command.Env = engineEnvironment(service.userID)
+	if runtime.GOOS == "windows" && protocol == fortihelper.ProtocolOpenConnect {
+		command.Env = append(command.Env, "VPNTORIS_READY="+configPath, "VPNTORIS_IFACE=VPNToris-"+request.Profile)
+	}
 	configureProcess(command)
 	if err := command.Start(); err != nil {
 		readInput.Close()
@@ -559,10 +573,14 @@ func (service *Service) monitor(current *session) {
 			go service.finish(current, <-wait)
 			return
 		case <-ticker.C:
-			if current.request.Protocol == fortihelper.ProtocolOpenConnect {
+			if runtime.GOOS != "windows" && current.request.Protocol == fortihelper.ProtocolOpenConnect {
 				service.acceptCertificates(current)
 			}
-			interfaceName := interfaceFromLog(current.logPath, current.request.Protocol)
+			source := current.logPath
+			if runtime.GOOS == "windows" && current.request.Protocol == fortihelper.ProtocolOpenConnect {
+				source = filepath.Join(service.paths.RuntimeDirectory, current.request.Profile+".ready")
+			}
+			interfaceName := interfaceFromLog(source, current.request.Protocol)
 			if interfaceName == "" {
 				continue
 			}

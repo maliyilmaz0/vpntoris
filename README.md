@@ -18,7 +18,7 @@ This repository currently publishes **2.1.0** builds.
 |---|---|---|
 | macOS | Complete signed/notarized PKG | App + native engines |
 | Linux | DEB / RPM | Controller, helper, tray + engines; bundled AppIndicator extension for GNOME |
-| Windows | MSI | Controller, helper, tray + OpenVPN/Wintun engines |
+| Windows | MSI | Controller, helper, tray, OpenVPN and OpenConnect (Fortinet/GlobalProtect) |
 
 ## Test status
 
@@ -26,7 +26,7 @@ This repository currently publishes **2.1.0** builds.
 |---|---|---|
 | macOS | Tested | Tray UI, FortiGate SSL, IPsec (strongSwan, XAuth OTP), OpenConnect and OpenVPN verified end-to-end |
 | Linux | Partially tested | AlmaLinux 9.7: tray and FortiGate SSL VPN verified; IPsec, OpenConnect and OpenVPN not yet tested |
-| Windows | Not tested | Builds and packages, but no end-to-end testing has been done |
+| Windows | Partially tested | Service, tray, controller and simulated tunnel lifecycle tested. Live gateways and MSI installation still need verification. |
 
 ## Features
 
@@ -55,6 +55,10 @@ This repository currently publishes **2.1.0** builds.
 - Optional: `libsecret` (`secret-tool`) for keyring-backed credential storage; dialogs use `zenity` / `kdialog` / `whiptail`
 
 ### Windows
+
+The tray starts the local controller. FortiGate SSL and GlobalProtect use OpenConnect with Wintun. The interface helper configures an IPv4 tunnel address and MTU. The service applies profile routes and split DNS after the adapter is ready, and removes them on disconnect. The Windows engine does not implement IKEv1/IPsec or browser-based SSO. OpenVPN 2.7 requires a compatible DCO or TAP adapter.
+
+For cross-builds, install 7z or 7zz to unpack the pinned upstream OpenConnect installer. Set SKIP_OPENCONNECT=1 only for a build without this engine.
 
 - Windows 10/11 x64
 - Administrator rights for the native helper service

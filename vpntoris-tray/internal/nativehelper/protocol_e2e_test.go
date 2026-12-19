@@ -72,6 +72,9 @@ type protocolFixture struct {
 
 func runProtocolSession(t *testing.T, fixture protocolFixture) {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		fixture.executable += ".exe"
+	}
 	fakeBinary := buildFakeEngine(t, fixture.sourceDir, fixture.executable)
 	engineRoot := t.TempDir()
 	engineDir := filepath.Join(engineRoot, fixture.engineID)
@@ -105,7 +108,7 @@ func runProtocolSession(t *testing.T, fixture protocolFixture) {
 	if err := os.WriteFile(filepath.Join(engineDir, "manifest.json"), manifestData, 0644); err != nil {
 		t.Fatal(err)
 	}
-	root, err := os.MkdirTemp("/tmp", "vte")
+	root, err := os.MkdirTemp("", "vte")
 	if err != nil {
 		t.Fatal(err)
 	}

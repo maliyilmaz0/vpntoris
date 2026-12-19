@@ -108,7 +108,7 @@ func New() *Client {
 	return &Client{
 		BaseURL: "http://127.0.0.1:17984",
 		HTTPClient: &http.Client{
-			Timeout: 60 * time.Second,
+			Timeout: 210 * time.Second,
 		},
 	}
 }

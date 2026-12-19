@@ -4,16 +4,26 @@ package helperipc
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/Microsoft/go-winio"
 	"net"
+	"os"
+	"regexp"
 	"vpntoris-tray/internal/fortihelper"
 	"vpntoris-tray/internal/nativehelper"
 	"vpntoris-tray/internal/runtimepaths"
 )
 
 func ServePipe(service *nativehelper.Service, paths runtimepaths.Paths) error {
+	sid := os.Getenv("VPNTORIS_USER_SID")
+	if sid == "" {
+		sid = "IU"
+	}
+	if sid != "IU" && !regexp.MustCompile(`^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$`).MatchString(sid) {
+		return fmt.Errorf("VPNTORIS_USER_SID required")
+	}
 	config := &winio.PipeConfig{
-		SecurityDescriptor: "D:P(A;;GA;;;BA)(A;;GA;;;SY)(A;;GRGW;;;AU)",
+		SecurityDescriptor: "D:P(A;;GA;;;BA)(A;;GA;;;SY)(A;;GRGW;;;" + sid + ")",
 		MessageMode:        false,
 		InputBufferSize:    65536,
 		OutputBufferSize:   65536,

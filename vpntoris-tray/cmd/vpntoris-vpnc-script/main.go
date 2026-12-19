@@ -5,6 +5,7 @@ import (
 	"net"
 	"os"
 	"regexp"
+	"runtime"
 	"strconv"
 )
 
@@ -17,7 +18,7 @@ func main() {
 	}
 	interfaceName := os.Getenv("TUNDEV")
 	address := os.Getenv("INTERNAL_IP4_ADDRESS")
-	if !interfacePattern.MatchString(interfaceName) || net.ParseIP(address).To4() == nil {
+	if (runtime.GOOS != "windows" && !interfacePattern.MatchString(interfaceName)) || net.ParseIP(address).To4() == nil {
 		fatal("invalid OpenConnect interface environment")
 	}
 	mtu := 1412

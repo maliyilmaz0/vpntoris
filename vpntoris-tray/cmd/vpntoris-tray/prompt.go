@@ -27,11 +27,33 @@ func promptSecret(title, message string) (string, error) {
 			err = fmt.Errorf("no secret dialog available on linux (install zenity/kdialog)")
 		case "windows":
 			script := fmt.Sprintf(
-				`Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.Interaction]::InputBox('%s','%s','')`,
+				`Add-Type -AssemblyName System.Windows.Forms
+$f=New-Object Windows.Forms.Form
+$f.ClientSize=New-Object Drawing.Size(430,135)
+$f.StartPosition='CenterScreen'
+$f.TopMost=$true
+$l=New-Object Windows.Forms.Label
+$l.SetBounds(12,12,405,34)
+$l.Text='%s'
+$f.Text='%s'
+$b=New-Object Windows.Forms.TextBox
+$b.SetBounds(12,48,405,28)
+$b.UseSystemPasswordChar=$true
+$ok=New-Object Windows.Forms.Button
+$ok.Text='OK'
+$ok.SetBounds(325,90,92,30)
+$ok.DialogResult='OK'
+$f.Controls.AddRange(@($l,$b,$ok))
+$f.AcceptButton=$ok
+$f.Add_Shown({$b.Focus() | Out-Null})
+if ($f.ShowDialog() -ne 'OK' -or !$b.Text){exit 1}
+[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+[Console]::Write($b.Text)
+$f.Dispose()`,
 				escapePS(message),
 				escapePS(title),
 			)
-			if v, e := runPrompt("powershell", "-NoProfile", "-NonInteractive", "-Command", script); e == nil {
+			if v, e := runPrompt("powershell", "-NoProfile", "-STA", "-WindowStyle", "Hidden", "-NonInteractive", "-Command", script); e == nil {
 				value, err = v, nil
 				return
 			}

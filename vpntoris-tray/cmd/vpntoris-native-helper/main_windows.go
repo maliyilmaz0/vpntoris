@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"golang.org/x/sys/windows/svc"
 	"os"
 	"path/filepath"
 	"vpntoris-tray/internal/helperipc"
@@ -49,7 +50,12 @@ func main() {
 	if err := service.PrepareRuntime(); err != nil {
 		fatal(err.Error())
 	}
-	_ = mode
+	if mode == "service" {
+		if err := svc.Run("VPNTorisNativeHelper", windowsHandler{service, paths}); err != nil {
+			fatal(err.Error())
+		}
+		return
+	}
 	if err := helperipc.ServePipe(service, paths); err != nil {
 		fatal(err.Error())
 	}
@@ -57,4 +63,32 @@ func main() {
 func fatal(message string) {
 	fmt.Fprintln(os.Stderr, message)
 	os.Exit(1)
+}
+
+type windowsHandler struct {
+	service *nativehelper.Service
+	paths   runtimepaths.Paths
+}
+
+func (h windowsHandler) Execute(_ []string, requests <-chan svc.ChangeRequest, status chan<- svc.Status) (bool, uint32) {
+	status <- svc.Status{State: svc.StartPending}
+	done := make(chan error, 1)
+	go func() { done <- helperipc.ServePipe(h.service, h.paths) }()
+	running := svc.Status{State: svc.Running, Accepts: svc.AcceptStop | svc.AcceptShutdown}
+	status <- running
+	for {
+		select {
+		case <-done:
+			return false, 1
+		case r := <-requests:
+			switch r.Cmd {
+			case svc.Interrogate:
+				status <- running
+			case svc.Stop, svc.Shutdown:
+				status <- svc.Status{State: svc.StopPending}
+				h.service.Reset()
+				return false, 0
+			}
+		}
+	}
 }

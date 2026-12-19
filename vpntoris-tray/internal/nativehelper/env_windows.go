@@ -15,6 +15,7 @@ func engineEnvironment(userID int) []string {
 	return []string{
 		"SystemRoot=" + systemRoot,
 		"WINDIR=" + systemRoot,
+		"TEMP=" + os.TempDir(), "TMP=" + os.TempDir(), "ProgramData=" + os.Getenv("ProgramData"),
 		"PATH=" + systemRoot + `\System32;` + systemRoot,
 		"VPNTORIS_USER_UID=" + strconv.Itoa(userID),
 	}

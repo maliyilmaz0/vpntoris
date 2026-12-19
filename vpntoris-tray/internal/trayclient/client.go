@@ -21,6 +21,7 @@ type Profile struct {
 	Type          string `json:"type"`
 	Protocol      string `json:"protocol"`
 	Host          string `json:"host"`
+	GatewayCount  int    `json:"gatewayCount"`
 	ActiveHost    string `json:"activeGateway"`
 	Routes        string `json:"routes"`
 	Connected     bool   `json:"connected"`
@@ -30,34 +31,35 @@ type Profile struct {
 	RouteStatus   string `json:"routeStatus"`
 }
 type IPSecConfig struct {
-	IKEVersion      int    `json:"ikeVersion"`
-	IKEMode         string `json:"ikeMode"`
-	AuthMode        string `json:"authMode"`
-	PreSharedKey    string `json:"preSharedKey"`
-	LocalID         string `json:"localID"`
-	RemoteID        string `json:"remoteID"`
-	ModeConfig      bool   `json:"modeConfig"`
-	NATTraversal    bool   `json:"natTraversal"`
-	ForceEncap      bool   `json:"forceEncap"`
-	MOBIKE          bool   `json:"mobike"`
-	Fragmentation   string `json:"fragmentation"`
-	DPDAction       string `json:"dpdAction"`
-	DPDDelay        int    `json:"dpdDelay"`
-	DPDTimeout      int    `json:"dpdTimeout"`
-	IKELifetime     int    `json:"ikeLifetime"`
-	IKEEncryption   string `json:"ikeEncryption"`
-	IKEIntegrity    string `json:"ikeIntegrity"`
-	IKEPRF          string `json:"ikePRF"`
-	DHGroups        string `json:"dhGroups"`
-	ChildLifetime   int    `json:"childLifetime"`
-	ChildLifetimeKB int    `json:"childLifetimeKB"`
-	ESPEncryption   string `json:"espEncryption"`
-	ESPIntegrity    string `json:"espIntegrity"`
-	PFS             bool   `json:"pfs"`
-	PFSGroups       string `json:"pfsGroups"`
-	ReplayWindow    int    `json:"replayWindow"`
-	LocalSelectors  string `json:"localSelectors"`
-	RemoteSelectors string `json:"remoteSelectors"`
+	Phase2Proposals json.RawMessage `json:"phase2Proposals,omitempty"`
+	IKEVersion      int             `json:"ikeVersion"`
+	IKEMode         string          `json:"ikeMode"`
+	AuthMode        string          `json:"authMode"`
+	PreSharedKey    string          `json:"preSharedKey"`
+	LocalID         string          `json:"localID"`
+	RemoteID        string          `json:"remoteID"`
+	ModeConfig      bool            `json:"modeConfig"`
+	NATTraversal    bool            `json:"natTraversal"`
+	ForceEncap      bool            `json:"forceEncap"`
+	MOBIKE          bool            `json:"mobike"`
+	Fragmentation   string          `json:"fragmentation"`
+	DPDAction       string          `json:"dpdAction"`
+	DPDDelay        int             `json:"dpdDelay"`
+	DPDTimeout      int             `json:"dpdTimeout"`
+	IKELifetime     int             `json:"ikeLifetime"`
+	IKEEncryption   string          `json:"ikeEncryption"`
+	IKEIntegrity    string          `json:"ikeIntegrity"`
+	IKEPRF          string          `json:"ikePRF"`
+	DHGroups        string          `json:"dhGroups"`
+	ChildLifetime   int             `json:"childLifetime"`
+	ChildLifetimeKB int             `json:"childLifetimeKB"`
+	ESPEncryption   string          `json:"espEncryption"`
+	ESPIntegrity    string          `json:"espIntegrity"`
+	PFS             bool            `json:"pfs"`
+	PFSGroups       string          `json:"pfsGroups"`
+	ReplayWindow    int             `json:"replayWindow"`
+	LocalSelectors  string          `json:"localSelectors"`
+	RemoteSelectors string          `json:"remoteSelectors"`
 }
 type ProfileConfig struct {
 	Name                string       `json:"name"`

@@ -36,7 +36,7 @@ This repository currently publishes **2.1.0** builds.
 - Privileged native helper (macOS LaunchDaemon / Linux systemd / Windows service)
 - Engines resolved from the install tree with manifest digests (not from `PATH`)
 - OTP/2FA flow when the gateway challenges after connect
-- macOS SwiftUI menu bar app; Linux/Windows tray + CLI
+- macOS SwiftUI menu bar app, Windows desktop panel and Linux tray with CLI
 - Credentials via platform stores (Keychain / Secret Service via libsecret with a 0600 file fallback / Windows Credential Manager)
 
 ## Requirements
@@ -55,6 +55,8 @@ This repository currently publishes **2.1.0** builds.
 - Optional: `libsecret` (`secret-tool`) for keyring-backed credential storage; dialogs use `zenity` / `kdialog` / `whiptail`
 
 ### Windows
+
+Open VPNToris from Start or its notification area icon. Closing the panel keeps it available in the tray. Use Ctrl+F to search profiles and Ctrl+N to create a profile. The menu includes a route tester, current routes, TCP connections, history and traffic summaries. Display settings switch between Turkish and English and between light, dark and system appearance. The desktop panel requires the Microsoft Edge WebView2 Runtime. It uses embedded assets and does not require Node.js at runtime.
 
 The tray starts the local controller. FortiGate SSL and GlobalProtect use OpenConnect with Wintun. The interface helper configures an IPv4 tunnel address and MTU. The service applies profile routes and split DNS after the adapter is ready, and removes them on disconnect. The Windows engine does not implement IKEv1/IPsec or browser-based SSO. OpenVPN 2.7 requires a compatible DCO or TAP adapter.
 

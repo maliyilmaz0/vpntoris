@@ -47,6 +47,64 @@ This repository currently publishes **2.1.0** builds.
 - macOS 13 Ventura or later
 - Administrator rights for the privileged helper install
 
+The macOS interface uses Apple's native SwiftUI Liquid Glass on macOS 26
+(`glassEffect`, `GlassEffectContainer`, and the `glass` / `glassProminent` button
+styles), with system-material fallbacks on macOS 13–15. Build with Xcode 26 or later.
+
+The menu-bar panel is a floating glass panel, 400 points wide and up to 680 tall. It
+covers everyday work without opening a window:
+
+- **Connections**: connect, disconnect, enter verification codes, retry a failure and
+  read its log. Live tunnels come first. Search accepts names, notes and IPs; an
+  address finds the VPN whose network contains it, and one that no VPN covers can be
+  added to a profile on the spot.
+- **Connection details**: add or remove addresses, edit notes, pin, edit the profile,
+  and switch automatic reconnect or connect-at-launch.
+- **Traffic**, **History** and **Settings**, including notifications, backup, terminal
+  setup and diagnostics.
+
+Shortcuts: Command-1 to 4 switch tabs, Command-F searches, Command-N adds a connection,
+arrows and Return connect, Escape goes back. Right-click the menu bar icon to toggle a
+VPN directly. **Open Large Window** shows the same pages in a resizable window.
+
+Single IPs become `/32`; duplicate networks and invalid addresses are reported before
+saving. A live tunnel keeps the addresses it was opened with, so the panel offers
+**Reconnect** after a change that needs it. Disconnect a VPN before renaming it. Notes
+survive renames and are included in macOS profile backups. They are stored locally in
+`~/Library/Application Support/VPNToris/route-notes.json` (permissions `0600`), separate
+from the shared controller configuration; saving one never touches the VPN configuration
+or an active tunnel. Linux and Windows are unchanged.
+
+The macOS interface uses native AppKit segment controls with fixed hosting bounds
+to avoid a repeated SwiftUI sizing loop on macOS 26. Unchanged profile snapshots
+do not redraw the list, and traffic updates refresh only the traffic rows. A single
+monitor polls once per second while the panel is open and every five seconds when
+closed; unused traffic queries are skipped. Opening the panel requests fresh data.
+
+Listing, searching and editing notes do not access Keychain. Leave credential fields
+blank to keep saved secrets; use the explicit removal toggles to clear them. Secrets
+are read only for the requested connection, an explicit encrypted backup with secrets,
+or a profile rename, and successful reads are reused for the current app session.
+
+macOS UI development checks, without starting a VPN or accessing real profiles:
+
+```sh
+./scripts/macos/test-ui.sh
+./scripts/macos/preview-ui.sh         # isolated sample profiles
+./scripts/macos/preview-ui.sh --dark  # dark appearance
+./scripts/macos/preview-ui.sh --empty # empty state
+
+# Opens the panel in the background and checks clicks, dragging, keys and closing
+"build/macos-preview/VPNToris Preview.app/Contents/MacOS/VPNTorisPreview" --selftest
+```
+
+The checks include repeated identical controller responses, traffic isolation,
+bounded traffic history, polling policy, connecting and reconnecting, verification
+codes, search and in-place edits, alongside note and credential safety.
+
+Preview data is kept in a temporary folder. The preview is
+an interface fixture, not a VPN client; use the normal macOS package for connections.
+
 ### Linux
 
 - amd64 or arm64

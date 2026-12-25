@@ -76,7 +76,7 @@ for TARGET_ARCH in "${ARCHES[@]}"; do
     )
     xcrun swiftc -O -whole-module-optimization -parse-as-library \
         -target "$TARGET_ARCH-apple-macos13.0" \
-        "$ROOT_DIR/vpntoris-tray/swift/VPNTorisApp.swift" \
+        "$ROOT_DIR"/vpntoris-tray/swift/*.swift \
         -o "$BUILD_DIR/VPNToris-$TARGET_ARCH"
     (cd "$ROOT_DIR/vpntoris-tray" && GOARCH="$GO_ARCH" go build -o "$BUILD_DIR/tun2socks-bin-$TARGET_ARCH" github.com/xjasonlyu/tun2socks/v2)
 done

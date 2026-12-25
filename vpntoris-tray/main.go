@@ -554,7 +554,13 @@ func handleFlowsAPI(response http.ResponseWriter, _ *http.Request) {
 	response.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(response).Encode(flows)
 }
+
+var platformFlows func() ([]activeFlow, error)
+
 func currentFlows() ([]activeFlow, error) {
+	if platformFlows != nil {
+		return platformFlows()
+	}
 	output, err := exec.Command("/usr/sbin/lsof", "-nP", "-iTCP", "-sTCP:ESTABLISHED", "-FpcnT").Output()
 	if err != nil {
 		return nil, err

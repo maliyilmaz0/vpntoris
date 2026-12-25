@@ -103,7 +103,7 @@
                            Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
                            Name="PRODUCT_NAME_PLACEHOLDER Tray"
                            Type="string"
-                           Value="[INSTALLFOLDER]vpntoris-tray.exe" />
+                           Value="&quot;[INSTALLFOLDER]vpntoris-tray.exe&quot; --background" />
           </Component>
 
         </Directory>

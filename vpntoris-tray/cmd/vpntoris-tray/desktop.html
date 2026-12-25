@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'nonce-__KEY__'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+ <div class="row"><img class="brand" src="data:image/x-icon;base64,__ICON__" alt="">
+ <div class="grow"><h1>VPNToris</h1><div class="muted" data-tr="subtitle"></div></div>
+ <button class="plain" id="more" data-icon="more" aria-haspopup="true"></button>
+ <button class="square" id="new" data-icon="plus"></button></div>
+ <label class="search row"><span data-icon="search"></span><input type="search" id="search" autocomplete="off" spellcheck="false"></label>
+</header>
+<div id="notice" role="status" hidden></div>
+<main id="profiles"></main>
+<footer class="row"><i id="dot"></i><span id="engine" class="grow"></span><button id="options" class="link" data-tr="settings"></button><button id="quit" class="link" data-tr="quit"></button></footer>
+<nav id="menu" hidden></nav>
+<dialog id="sheet"><div class="row top"><h2 class="grow"></h2><button id="close" class="plain" data-icon="close"></button></div><section id="page"></section><div class="error" id="error" role="alert"></div></dialog>
+<script nonce="__KEY__">__SCRIPT__</script>
+</body></html>

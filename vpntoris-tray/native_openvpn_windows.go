@@ -4,6 +4,8 @@ package main
 
 import (
 	"fmt"
+	"golang.org/x/sys/windows"
+	"net"
 	"strings"
 	"time"
 	"vpntoris-tray/internal/fortihelper"
@@ -24,6 +26,12 @@ func nativeOpenVPNTraffic(name string) (uint64, uint64, int64, error) {
 	}
 	if status.State != "connected" {
 		return 0, 0, 0, fmt.Errorf("native OpenVPN tunnel is not connected")
+	}
+	if nic, e := net.InterfaceByName(status.Interface); e == nil {
+		row := windows.MibIfRow2{InterfaceIndex: uint32(nic.Index)}
+		if windows.GetIfEntry2Ex(0, &row) == nil {
+			return row.InOctets, row.OutOctets, status.Duration, nil
+		}
 	}
 	return status.Received, status.Sent, status.Duration, nil
 }

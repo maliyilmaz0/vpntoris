@@ -24,6 +24,8 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/schema v1.4.1 // indirect
 	github.com/gorilla/websocket v1.5.3 // indirect
+	github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
+	github.com/jchv/go-winloader v0.0.0-20250406163304-c1995be93bd1 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/xjasonlyu/tun2socks/v2 v2.7.0 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
